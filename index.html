@@ -136,6 +136,17 @@ header.hero::after{content:"";position:absolute;inset:auto -60px -90px auto;widt
   font-size:13px;color:var(--navy);word-break:break-all;line-height:1.6}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .actions select{min-height:40px;border:1px solid var(--border);border-radius:10px;padding:6px 8px;background:#fbfcfe;font-size:14px}
+.send-box{margin:12px 0 0;background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:12px}
+.send-lang{display:flex;align-items:center;gap:8px;margin:0 0 10px}
+.send-lang span{font-size:14px;font-weight:600;color:var(--dim)}
+.send-lang select{min-height:40px;border:1px solid var(--border);border-radius:10px;padding:6px 8px;background:#fff;font-size:14px}
+.send-steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.send-steps .btn{justify-content:center;text-align:center;padding:12px 10px;font-size:15.5px;font-weight:700;line-height:1.6}
+.send-hint{margin:10px 0 0;font-size:14px;line-height:1.75;color:var(--navy);background:var(--gold-soft);
+  border:1px solid #e7d79b;border-radius:10px;padding:9px 12px}
+.send-hint b{color:var(--gold2)}
+.send-secondary{margin:10px 0 0}
+.send-secondary .btn{border-style:dashed;color:var(--dim);box-shadow:none;font-weight:600}
 .seg{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap;align-items:center}
 .seg .seg-lbl{font-size:14px;font-weight:600;color:var(--dim);flex:0 0 auto}
 .seg button{min-height:42px;border-radius:999px;border:1.5px solid var(--border);background:#fbfcfe;
@@ -194,6 +205,7 @@ footer .gold{color:var(--gold2);font-weight:700}
   .hero h1{font-size:30px}
 }
 @media (max-width:420px){
+  .send-steps{grid-template-columns:1fr}
   .grid2{grid-template-columns:1fr}
   .bar-row .bl{flex-basis:104px}
   .stepper{margin-left:0}
@@ -389,14 +401,18 @@ function esc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
   });
 }
-function personalLink(g) { return INVITE_BASE + "?to=" + encodeURIComponent(g.name); }
+function personalLink(g) {
+  return (INVITE_BASE + "?to=" + encodeURIComponent(String(g.name).trim())).trim();
+}
 
-function inviteMessage(g) {
+function inviteMessage(g, withLink) {
   var link = personalLink(g);
-  if (g.lang === "en") return "Hello " + g.name + " 🙏\n\nYou are warmly invited to the wedding of Nay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်).\n📅 Thursday, 4 February 2027, 9:00 AM – 6:00 PM (Thailand time)\n📍 Khun Khun quarter, Lapchupku village, Ranong, Thailand\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\nPlease open your invitation here 👇\n" + link + "\n\nKindly let us know if you can come. Thank you 🙏";
-  if (g.lang === "th") return "สวัสดีครับ/ค่ะ " + g.name + " 🙏\n\nขอเรียนเชิญร่วมงานแต่งงานของ Nay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်)\n📅 วันพฤหัสบดีที่ 4 กุมภาพันธ์ 2027 เวลา 9:00 – 18:00 น. (เวลาไทย)\n📍 ย่านขุนขุน หมู่บ้านลัพชุปคุ เมืองระนอง ประเทศไทย\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\nเปิดดูการ์ดเชิญได้ที่นี่ 👇\n" + link + "\n\nกรุณาตอบกลับว่าจะมาร่วมงานได้หรือไม่ ขอบพระคุณครับ/ค่ะ 🙏";
-  if (g.lang === "ko") return "안녕하세요, " + g.name + "님 🙏\n\nNay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်)의 결혼식에 초대합니다.\n📅 2027년 2월 4일 목요일 오전 9시 – 오후 6시 (태국 시간)\n📍 태국 라농(Ranong) 랍춥쿠 마을 쿤쿤 구역\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\n초대장은 여기서 확인해 주세요 👇\n" + link + "\n\n참석 가능 여부를 알려 주시면 감사하겠습니다 🙏";
-  return "မင်္ဂလာပါ " + g.name + " 🙏\n\nကျွန်တော်တို့ မောင်နေလင်းထိုက် ♥ မဇာဇာသက် တို့၏ ထိမ်းမြားမင်္ဂလာပွဲသို့ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်။\n📅 ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ ၄ ရက် (ကြာသပတေးနေ့) မနက် ၉ နာရီ – ညနေ ၆ နာရီ (ထိုင်းစံတော်ချိန်)\n📍 ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်၊ ထိုင်းနိုင်ငံ\n\nဖိတ်စာကို ဒီ link မှာ ကြည့်နိုင်ပါတယ် 👇\n" + link + "\n\nတက်ရောက်နိုင်မလား အကြောင်းပြန်ပေးပါနော်။ ကျေးဇူးတင်ပါတယ် 🙏";
+  var linkPart = withLink === false ? "\n" : link + "\n\n";
+  var name = String(g.name).trim();
+  if (g.lang === "en") return "Hello " + name + " 🙏\n\nYou are warmly invited to the wedding of Nay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်).\n📅 Thursday, 4 February 2027, 9:00 AM – 6:00 PM (Thailand time)\n📍 Khun Khun quarter, Lapchupku village, Ranong, Thailand\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\nPlease open your invitation here 👇\n" + linkPart + "Kindly let us know if you can come. Thank you 🙏";
+  if (g.lang === "th") return "สวัสดีครับ/ค่ะ " + name + " 🙏\n\nขอเรียนเชิญร่วมงานแต่งงานของ Nay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်)\n📅 วันพฤหัสบดีที่ 4 กุมภาพันธ์ 2027 เวลา 9:00 – 18:00 น. (เวลาไทย)\n📍 ย่านขุนขุน หมู่บ้านลัพชุปคุ เมืองระนอง ประเทศไทย\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\nเปิดดูการ์ดเชิญได้ที่นี่ 👇\n" + linkPart + "กรุณาตอบกลับว่าจะมาร่วมงานได้หรือไม่ ขอบพระคุณครับ/ค่ะ 🙏";
+  if (g.lang === "ko") return "안녕하세요, " + name + "님 🙏\n\nNay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်)의 결혼식에 초대합니다.\n📅 2027년 2월 4일 목요일 오전 9시 – 오후 6시 (태국 시간)\n📍 태국 라농(Ranong) 랍춥쿠 마을 쿤쿤 구역\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\n초대장은 여기서 확인해 주세요 👇\n" + linkPart + "참석 가능 여부를 알려 주시면 감사하겠습니다 🙏";
+  return "မင်္ဂလာပါ " + name + " 🙏\n\nကျွန်တော်တို့ မောင်နေလင်းထိုက် ♥ မဇာဇာသက် တို့၏ ထိမ်းမြားမင်္ဂလာပွဲသို့ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်။\n📅 ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ ၄ ရက် (ကြာသပတေးနေ့) မနက် ၉ နာရီ – ညနေ ၆ နာရီ (ထိုင်းစံတော်ချိန်)\n📍 ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်၊ ထိုင်းနိုင်ငံ\n\nဖိတ်စာကို ဒီ link မှာ ကြည့်နိုင်ပါတယ် 👇\n" + linkPart + "တက်ရောက်နိုင်မလား အကြောင်းပြန်ပေးပါနော်။ ကျေးဇူးတင်ပါတယ် 🙏";
 }
 
 var toastTimer = null;
@@ -478,10 +494,20 @@ function guestCard(g) {
     '<button type="button" class="icon-btn" data-act="delete" data-id="' + g.id + '" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">🗑️</button></div>' +
     (g.note ? '<p class="note-line">📝 ' + esc(g.note) + "</p>" : "") +
     '<div class="link-line">' + esc(personalLink(g)) + "</div>" +
+    '<div class="send-box">' +
+      '<div class="send-lang"><span>စာဘာသာ</span>' +
+        '<select data-act="lang" data-id="' + g.id + '" aria-label="စာဘာသာ">' + langOpts + "</select></div>" +
+      '<div class="send-steps">' +
+        '<button type="button" class="btn navy" data-act="copy-msg-text" data-id="' + g.id + '">၁။ ဖိတ်စာစာ ကူးရန်</button>' +
+        '<button type="button" class="btn primary" data-act="copy-link" data-id="' + g.id + '">၂။ Link သက်သက် ကူးရန်</button>' +
+      "</div>" +
+      '<p class="send-hint">စာကို အရင်ပို့ပြီး <b>link ကို သီးခြား message</b> အဖြစ် ပို့ပါ၊ ' +
+        "ပို့ခင် preview ပုံ ပေါ်လာအောင် <b>၂-၃ စက္ကန့်</b> စောင့်ပါ။</p>" +
+      '<div class="send-secondary">' +
+        '<button type="button" class="btn small" data-act="copy-msg" data-id="' + g.id + '">စာ + Link တစ်ခါတည်း ကူးရန် (preview မပေါ်နိုင်ပါ)</button>' +
+      "</div>" +
+    "</div>" +
     '<div class="actions">' +
-      '<button type="button" class="btn small" data-act="copy-link" data-id="' + g.id + '">🔗 Link ကူးရန်</button>' +
-      '<select data-act="lang" data-id="' + g.id + '" aria-label="စာဘာသာ">' + langOpts + "</select>" +
-      '<button type="button" class="btn small navy" data-act="copy-msg" data-id="' + g.id + '">💬 ပို့ဖို့စာ ကူးရန်</button>' +
       (g.sent
         ? '<button type="button" class="btn small" data-act="unsent" data-id="' + g.id + '">↩️ မပို့ရသေးအဖြစ် ပြန်ထားရန်</button>'
         : '<button type="button" class="btn small primary" data-act="sent" data-id="' + g.id + '">✓ ပို့ပြီး မှတ်ရန်</button>') +
@@ -768,8 +794,9 @@ document.getElementById("guestList").addEventListener("click", function (e) {
   var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
   var g = findGuest(id);
   if (!g) return;
-  if (act === "copy-link") copyText(personalLink(g), "Link");
-  else if (act === "copy-msg") copyText(inviteMessage(g), "ပို့ဖို့စာ (" + LANG_LABELS[g.lang] + ")");
+  if (act === "copy-msg-text") copyText(inviteMessage(g, false), "၁။ ဖိတ်စာစာ (" + LANG_LABELS[g.lang] + ", link မပါဘူး)");
+  else if (act === "copy-link") copyText(personalLink(g).trim(), "၂။ Link သက်သက်");
+  else if (act === "copy-msg") copyText(inviteMessage(g, true), "စာ + Link (" + LANG_LABELS[g.lang] + ")");
   else if (act === "sent") { channelPickId = channelPickId === id ? null : id; render(); }
   else if (act === "channel") {
     g.sent = true; g.sentDate = todayKey(); g.channel = btn.getAttribute("data-ch");
