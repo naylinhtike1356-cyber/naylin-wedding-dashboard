@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16264d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ဖိတ်စာ Dashboard">
+<meta name="description" content="မောင်နေလင်းထိုက် & မဇာဇာသက် မင်္ဂလာဖိတ်စာ ဧည့်သည်စာရင်း Dashboard">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='38' cy='58' r='26' fill='none' stroke='%23c9a227' stroke-width='9'/%3E%3Ccircle cx='64' cy='58' r='26' fill='none' stroke='%2316264d' stroke-width='9'/%3E%3C/svg%3E">
+<title>မင်္ဂလာဖိတ်စာ Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --navy:#16264d; --navy2:#0f1b38; --gold:#c9a227; --gold2:#a9861a; --gold-soft:#f6ecd2;
+  --bg:#f4f6fb; --card:#ffffff; --text:#1b2440; --dim:#5d6a8a; --border:#dde3f0;
+  --green:#1e7d4f; --green-bg:#e3f3ea; --red:#b3372f; --red-bg:#fbe9e7; --amber:#9a6b00; --amber-bg:#fdf3d7;
+  --radius:16px; --shadow:0 2px 10px rgba(22,38,77,.08);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Noto Sans Myanmar","Myanmar Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:16px;line-height:1.65;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button,select,input:not([type=checkbox]),summary{min-height:44px}
+.wrap{max-width:880px;margin:0 auto;padding:0 14px 90px}
+
+/* Header */
+header.hero{background:linear-gradient(150deg,var(--navy2),var(--navy) 60%,#24386b);color:#fff;
+  padding:26px 18px 20px;text-align:center;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:auto -60px -90px auto;width:220px;height:220px;border-radius:50%;
+  border:2px solid rgba(201,162,39,.35);box-shadow:0 0 0 22px rgba(201,162,39,.08),0 0 0 48px rgba(201,162,39,.05)}
+.hero .rings{font-size:26px;letter-spacing:2px}
+.hero .script{font-family:"Playfair Display",serif;font-style:italic;color:#e8cf7e;font-size:19px;margin:2px 0 0}
+.hero h1{margin:2px 0 4px;font-size:24px;font-weight:800;line-height:1.6}
+.hero h1 .nm{white-space:nowrap}
+.hero .sub{margin:0;color:#c7d2ee;font-size:14.5px}
+.hero .sub .nm{white-space:nowrap}
+.hero .goldline{width:74px;height:3px;background:var(--gold);border-radius:2px;margin:12px auto 0}
+
+/* Notice / toast */
+#toast{position:fixed;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,80px);background:var(--navy);color:#fff;padding:11px 20px;border-radius:999px;
+  font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(15,27,56,.35);opacity:0;pointer-events:none;
+  transition:transform .25s ease,opacity .25s ease;z-index:60;max-width:92vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+/* Device note */
+.device-note{display:flex;gap:10px;background:var(--gold-soft);border:1px solid #e7d79b;border-radius:var(--radius);
+  padding:12px 14px;margin:16px 0 0;font-size:14.5px;line-height:1.7}
+.device-note b{color:var(--gold2)}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:12px 8px 10px;text-align:center}
+.stat .num{font-size:27px;font-weight:800;color:var(--navy);line-height:1.25}
+.stat .lbl{font-size:13px;color:var(--dim);line-height:1.5}
+.stat.gold .num{color:var(--gold2)} .stat.green .num{color:var(--green)} .stat.red .num{color:var(--red)}
+.bars{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:14px 16px;margin:10px 0 0}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0}
+.bar-row .bl{flex:0 0 128px;color:var(--dim)}
+.bar{flex:1;height:10px;background:#e8ecf6;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#e3c65a);border-radius:99px;transition:width .35s ease}
+.bar.green i{background:linear-gradient(90deg,var(--green),#3aa873)}
+.bar-row .bv{flex:0 0 52px;text-align:right;font-weight:700;color:var(--navy)}
+
+/* Toolbar */
+.toolbar{display:flex;flex-wrap:wrap;gap:9px;margin:18px 0 0}
+.btn{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:9px 15px;font-weight:600;
+  font-size:15px;display:inline-flex;align-items:center;gap:7px;box-shadow:var(--shadow)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#dcb63c,var(--gold));border-color:var(--gold2);color:#2c2100}
+.btn.navy{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.danger{color:var(--red);border-color:#f0c9c5}
+.btn.small{min-height:40px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* Panels (add / bulk / summary) */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:16px;margin:14px 0 0;display:none}
+.panel.open{display:block}
+.panel h2{margin:0 0 12px;font-size:18px;color:var(--navy)}
+.field{margin:0 0 12px}
+.field label{display:block;font-size:14px;font-weight:600;color:var(--dim);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--border);border-radius:12px;
+  padding:10px 12px;background:#fbfcfe;outline:none;font-size:16px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:4px}
+.hint{font-size:13.5px;color:var(--dim);line-height:1.7}
+.error{color:var(--red);font-size:14px;font-weight:600;min-height:0;margin:0 0 8px}
+.error:empty{display:none}
+
+/* Search / filters */
+.filters{display:grid;grid-template-columns:1fr;gap:9px;margin:18px 0 0}
+.filters .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.searchbox{position:relative}
+.searchbox input{width:100%;border:1px solid var(--border);border-radius:12px;padding:10px 12px 10px 40px;
+  background:var(--card);outline:none;font-size:16px;box-shadow:var(--shadow)}
+.searchbox input:focus{border-color:var(--gold)}
+.searchbox .ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
+.filters select{width:100%;border:1px solid var(--border);border-radius:12px;padding:9px 10px;background:var(--card);
+  box-shadow:var(--shadow);font-size:15px}
+.count-line{margin:14px 2px 0;color:var(--dim);font-size:14px}
+
+/* Guest cards */
+#guestList{margin:10px 0 0;display:grid;gap:12px}
+.guest{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px}
+.guest .top{display:flex;align-items:flex-start;gap:10px}
+.avatar{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:var(--navy);color:#e8cf7e;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+.guest .who{flex:1;min-width:0}
+.guest .name{font-weight:800;font-size:17.5px;color:var(--navy);line-height:1.55;word-break:break-word}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.badge{font-size:12.5px;font-weight:600;border-radius:999px;padding:1px 10px;line-height:1.7}
+.badge.group{background:#eef1fa;color:var(--navy)}
+.badge.sent{background:var(--green-bg);color:var(--green)}
+.badge.notsent{background:var(--amber-bg);color:var(--amber)}
+.badge.coming{background:var(--green-bg);color:var(--green)}
+.badge.notcoming{background:var(--red-bg);color:var(--red)}
+.badge.pending{background:#eef1fa;color:var(--dim)}
+.icon-btn{flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:1px solid var(--border);background:#fbfcfe;
+  font-size:17px;display:flex;align-items:center;justify-content:center}
+.note-line{margin:8px 0 0;font-size:14px;color:var(--dim);word-break:break-word}
+.link-line{margin:10px 0 0;background:#f4f6fb;border:1px dashed #c4cfe6;border-radius:10px;padding:7px 11px;
+  font-size:13px;color:var(--navy);word-break:break-all;line-height:1.6}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.actions select{min-height:40px;border:1px solid var(--border);border-radius:10px;padding:6px 8px;background:#fbfcfe;font-size:14px}
+.seg{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap;align-items:center}
+.seg .seg-lbl{font-size:14px;font-weight:600;color:var(--dim);flex:0 0 auto}
+.seg button{min-height:42px;border-radius:999px;border:1.5px solid var(--border);background:#fbfcfe;
+  padding:6px 15px;font-weight:600;font-size:14.5px}
+.seg button.on-pending{background:var(--navy);border-color:var(--navy);color:#fff}
+.seg button.on-coming{background:var(--green);border-color:var(--green);color:#fff}
+.seg button.on-not{background:var(--red);border-color:var(--red);color:#fff}
+.stepper{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
+.stepper button{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--gold);background:var(--gold-soft);
+  font-size:19px;font-weight:800;color:var(--gold2);line-height:1}
+.stepper .hc{min-width:44px;text-align:center;font-weight:800;color:var(--navy);font-size:16px}
+.stepper .hc small{display:block;font-size:11px;color:var(--dim);font-weight:600;line-height:1.3}
+.channel-pick{display:none;margin:12px 0 0;background:#fbfcfe;border:1px solid var(--border);border-radius:12px;padding:12px}
+.channel-pick.open{display:block}
+.channel-pick p{margin:0 0 9px;font-size:14px;font-weight:600;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;border-radius:999px;border:1.5px solid var(--border);background:#fff;padding:6px 15px;font-weight:600;font-size:14.5px}
+.chips button:active{border-color:var(--gold);background:var(--gold-soft)}
+.confirm-row{display:none;margin:12px 0 0;background:var(--red-bg);border:1px solid #f0c9c5;border-radius:12px;
+  padding:12px;font-size:14.5px}
+.confirm-row.open{display:block}
+.confirm-row .row{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+
+/* Empty state */
+.empty{background:var(--card);border:1.5px dashed #c4cfe6;border-radius:var(--radius);padding:34px 20px;
+  text-align:center;margin:14px 0 0}
+.empty .big{font-size:44px;line-height:1.2}
+.empty h2{margin:8px 0 6px;font-size:19px;color:var(--navy)}
+.empty p{margin:0 auto 16px;color:var(--dim);font-size:15px;max-width:420px}
+.empty .row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+
+#summaryPanel table{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+#summaryPanel th,#summaryPanel td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top}
+#summaryPanel th{background:#eef1fa;color:var(--navy)}
+#summaryPanel .table-wrap{overflow-x:auto}
+footer{margin:26px 0 0;text-align:center;color:var(--dim);font-size:13.5px;line-height:1.8}
+footer .gold{color:var(--gold2);font-weight:700}
+
+/* Print summary */
+#printArea{display:none}
+@media print{
+  body{background:#fff;padding:0}
+  header.hero,.wrap>*:not(#printArea),#toast{display:none !important}
+  .wrap{padding:0}
+  #printArea{display:block;color:#000}
+  #printArea h1{font-size:20px;text-align:center;margin:0 0 4px}
+  #printArea .p-sub{text-align:center;color:#444;margin:0 0 14px;font-size:13px}
+  #printArea table{width:100%;border-collapse:collapse;font-size:13px}
+  #printArea th,#printArea td{border:1px solid #999;padding:5px 7px;text-align:left}
+  #printArea .p-stats{margin:0 0 14px;font-size:14px;line-height:1.9}
+}
+@media (min-width:640px){
+  .stats{grid-template-columns:repeat(6,1fr)}
+  .filters{grid-template-columns:1.4fr 1fr 1fr}
+  .filters .row{display:contents}
+  .hero h1{font-size:30px}
+}
+@media (max-width:420px){
+  .grid2{grid-template-columns:1fr}
+  .bar-row .bl{flex-basis:104px}
+  .stepper{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="rings" aria-hidden="true">💍</div>
+  <p class="script">The Wedding of</p>
+  <h1><span class="nm">မောင်နေလင်းထိုက်</span> &amp; <span class="nm">မဇာဇာသက်</span></h1>
+  <p class="sub"><span class="nm">မင်္ဂလာဖိတ်စာ Dashboard</span> · <span class="nm">၂၀၂၇ ဖေဖော်ဝါရီ ၄ ရက်</span> · <span class="nm">ရနောင်းမြို့</span></p>
+  <div class="goldline"></div>
+</header>
+
+<main class="wrap">
+
+  <div class="device-note">
+    <span aria-hidden="true">📱</span>
+    <span><b>ဒီဖုန်း / ဒီ browser ထဲမှာပဲ သိမ်းထားတာပါ။</b>
+    Server မရှိ၊ login မလိုပါ။ ဖုန်းပြောင်းရင် (သို့) browser data ရှင်းရင် စာရင်းပျောက်နိုင်လို့
+    အောက်က <b>CSV ထုတ်ရန်</b> နဲ့ မကြာခဏ backup သိမ်းထားပါ။</span>
+  </div>
+
+  <!-- Stats -->
+  <section class="stats" aria-label="အခြေအနေ အကျဉ်းချုပ်">
+    <div class="stat"><div class="num" id="stTotal">0</div><div class="lbl">ဧည့်သည် စုစုပေါင်း</div></div>
+    <div class="stat gold"><div class="num" id="stSent">0</div><div class="lbl">ဖိတ်စာ ပို့ပြီး</div></div>
+    <div class="stat"><div class="num" id="stReplied">0</div><div class="lbl">အကြောင်းပြန်ပြီး</div></div>
+    <div class="stat green"><div class="num" id="stHeadcount">0</div><div class="lbl">လာမယ့် လူဦးရေ</div></div>
+    <div class="stat red"><div class="num" id="stNotComing">0</div><div class="lbl">မလာဘူး</div></div>
+    <div class="stat"><div class="num" id="stPending">0</div><div class="lbl">အကြောင်း စောင့်နေဆဲ</div></div>
+  </section>
+  <section class="bars" aria-label="တိုးတက်မှု">
+    <div class="bar-row"><span class="bl">ဖိတ်စာ ပို့ပြီး</span><div class="bar"><i id="barSent" style="width:0%"></i></div><span class="bv" id="barSentV">0%</span></div>
+    <div class="bar-row"><span class="bl">အကြောင်းပြန်ပြီး</span><div class="bar green"><i id="barReplied" style="width:0%"></i></div><span class="bv" id="barRepliedV">0%</span></div>
+  </section>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <button class="btn primary" id="btnAdd" type="button">＋ ဧည့်သည် ထည့်ရန်</button>
+    <button class="btn" id="btnBulk" type="button">📋 နာမည်များ အများကြီး ထည့်ရန်</button>
+    <button class="btn" id="btnExport" type="button">⬇️ CSV ထုတ်ရန်</button>
+    <button class="btn" id="btnImport" type="button">⬆️ CSV သွင်းရန်</button>
+    <input type="file" id="fileImport" accept=".csv,text/csv" hidden>
+    <button class="btn" id="btnPrint" type="button">🖨️ အကျဉ်းချုပ် ကြည့်ရန်</button>
+  </div>
+
+  <!-- Add / edit panel -->
+  <section class="panel" id="formPanel" aria-label="ဧည့်သည် ထည့်ရန် / ပြင်ရန်">
+    <h2 id="formTitle">ဧည့်သည် ထည့်ရန်</h2>
+    <p class="error" id="formError"></p>
+    <div class="field">
+      <label for="fName">နာမည် *</label>
+      <input id="fName" type="text" placeholder="ဥပမာ — ကိုသူရစိုး" autocomplete="off">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="fGroup">အမျိုးအစား</label>
+        <select id="fGroup"></select>
+      </div>
+      <div class="field">
+        <label for="fLang">ပို့မယ့် စာဘာသာ</label>
+        <select id="fLang">
+          <option value="my">🇲🇲 မြန်မာ</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="ko">🇰🇷 한국어</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="fNote">မှတ်ချက် (ရှိလျှင်)</label>
+      <input id="fNote" type="text" placeholder="ဥပမာ — Messenger: Aung Aung" autocomplete="off">
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="btnSaveGuest" type="button">သိမ်းရန်</button>
+      <button class="btn" id="btnCancelForm" type="button">မလုပ်တော့ပါ</button>
+    </div>
+  </section>
+
+  <!-- Bulk panel -->
+  <section class="panel" id="bulkPanel" aria-label="နာမည်များ အများကြီး ထည့်ရန်">
+    <h2>နာမည်များ အများကြီး ထည့်ရန်</h2>
+    <p class="error" id="bulkError"></p>
+    <div class="field">
+      <label for="bulkText">တစ်ကြောင်းကို နာမည်တစ်ခု — paste လုပ်ထည့်ပါ</label>
+      <textarea id="bulkText" rows="7" placeholder="ကိုသူရစိုး&#10;မဇင်ဇင်သန့်&#10;ကိုအောင်မင်းစိုး"></textarea>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="bulkGroup">အမျိုးအစား (အားလုံးအတွက်)</label>
+        <select id="bulkGroup"></select>
+      </div>
+      <div class="field">
+        <label for="bulkLang">ပို့မယ့် စာဘာသာ (အားလုံးအတွက်)</label>
+        <select id="bulkLang">
+          <option value="my">🇲🇲 မြန်မာ</option>
+          <option value="en">🇬🇧 English</option>
+          <option value="th">🇹🇭 ไทย</option>
+          <option value="ko">🇰🇷 한국어</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn primary" id="btnSaveBulk" type="button">အားလုံး ထည့်ရန်</button>
+      <button class="btn" id="btnCancelBulk" type="button">မလုပ်တော့ပါ</button>
+    </div>
+  </section>
+
+  <section class="panel" id="summaryPanel" aria-label="အကျဉ်းချုပ်">
+    <h2>ဧည့်သည်စာရင်း အကျဉ်းချုပ်</h2>
+    <div id="summaryBody"></div>
+    <p class="hint">Print ထုတ်ချင်ရင် browser menu (⋮) ထဲက <b>Print / Share → Print</b> ကို သုံးပါ — ဒီအကျဉ်းချုပ်ပဲ သန့်သန့်ရှင်းရှင်း ထွက်လာပါမယ်။</p>
+    <div class="form-actions"><button class="btn" id="btnCloseSummary" type="button">ပိတ်ရန်</button></div>
+  </section>
+
+  <!-- Search / filters -->
+  <div class="filters">
+    <div class="searchbox">
+      <span class="ic" aria-hidden="true">🔍</span>
+      <input id="search" type="search" placeholder="နာမည် ရှာရန်…" autocomplete="off">
+    </div>
+    <div class="row">
+      <select id="filterGroup" aria-label="အမျိုးအစားဖြင့် စစ်ရန်"></select>
+      <select id="filterStatus" aria-label="အခြေအနေဖြင့် စစ်ရန်">
+        <option value="all">အခြေအနေ အားလုံး</option>
+        <option value="not_sent">မပို့ရသေး</option>
+        <option value="sent">ပို့ပြီး</option>
+        <option value="pending">အကြောင်းမပြန်သေး</option>
+        <option value="coming">လာမယ်</option>
+        <option value="not_coming">မလာဘူး</option>
+      </select>
+    </div>
+  </div>
+  <p class="count-line" id="countLine"></p>
+
+  <!-- Guest list / empty state -->
+  <div id="emptyState"></div>
+  <div id="guestList"></div>
+
+  <footer>
+    <span class="gold">မောင်နေလင်းထိုက် ♥ မဇာဇာသက်</span><br>
+    ဖိတ်စာ link — naylin-zarzar-wedding.vercel.app<br>
+    အကြောင်းပြန်ချက်တွေက Messenger / Viber / SMS နဲ့ လာမှာမို့ ဒီ Dashboard မှာ ကိုယ်တိုင် မှတ်ထားပေးပါ။
+  </footer>
+
+  <!-- Print-only summary (filled by JS) -->
+  <section id="printArea" aria-hidden="true"></section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+var INVITE_BASE = "https://naylin-zarzar-wedding.vercel.app/";
+var STORAGE_KEY = "wedding-guest-dashboard-v1";
+var GROUPS = ["မိသားစု/လူကြီး", "သူငယ်ချင်း", "အလုပ်အတူလုပ်သူ", "ထိုင်း", "ကိုရီးယား", "အခြား"];
+var CHANNELS = ["Messenger", "Viber", "Facebook", "WhatsApp", "Telegram", "SMS", "ကိုယ်တိုင်"];
+var LANG_LABELS = { my: "🇲🇲 မြန်မာ", en: "🇬🇧 English", th: "🇹🇭 ไทย", ko: "🇰🇷 한국어" };
+
+var guests = load();
+var editingId = null;
+var channelPickId = null;
+var confirmDeleteId = null;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    var arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr.filter(function (g) { return g && g.name; }) : [];
+  } catch (e) { return []; }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(guests)); }
+  catch (e) { toast("သိမ်းလို့ မရပါ — browser storage ပြည့်နေနိုင်ပါတယ်"); }
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function todayKey() {
+  var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function formatDate(key) {
+  if (!key) return "";
+  var parts = key.split("-");
+  return Number(parts[2]) + "." + Number(parts[1]) + "." + parts[0];
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function personalLink(g) { return INVITE_BASE + "?to=" + encodeURIComponent(g.name); }
+
+function inviteMessage(g) {
+  var link = personalLink(g);
+  if (g.lang === "en") return "Hello " + g.name + " 🙏\n\nYou are warmly invited to the wedding of Nay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်).\n📅 Thursday, 4 February 2027, 9:00 AM – 6:00 PM (Thailand time)\n📍 Khun Khun quarter, Lapchupku village, Ranong, Thailand\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\nPlease open your invitation here 👇\n" + link + "\n\nKindly let us know if you can come. Thank you 🙏";
+  if (g.lang === "th") return "สวัสดีครับ/ค่ะ " + g.name + " 🙏\n\nขอเรียนเชิญร่วมงานแต่งงานของ Nay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်)\n📅 วันพฤหัสบดีที่ 4 กุมภาพันธ์ 2027 เวลา 9:00 – 18:00 น. (เวลาไทย)\n📍 ย่านขุนขุน หมู่บ้านลัพชุปคุ เมืองระนอง ประเทศไทย\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\nเปิดดูการ์ดเชิญได้ที่นี่ 👇\n" + link + "\n\nกรุณาตอบกลับว่าจะมาร่วมงานได้หรือไม่ ขอบพระคุณครับ/ค่ะ 🙏";
+  if (g.lang === "ko") return "안녕하세요, " + g.name + "님 🙏\n\nNay Lin Htike ♥ Zar Zar Thet (မောင်နေလင်းထိုက် & မဇာဇာသက်)의 결혼식에 초대합니다.\n📅 2027년 2월 4일 목요일 오전 9시 – 오후 6시 (태국 시간)\n📍 태국 라농(Ranong) 랍춥쿠 마을 쿤쿤 구역\n(ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်)\n\n초대장은 여기서 확인해 주세요 👇\n" + link + "\n\n참석 가능 여부를 알려 주시면 감사하겠습니다 🙏";
+  return "မင်္ဂလာပါ " + g.name + " 🙏\n\nကျွန်တော်တို့ မောင်နေလင်းထိုက် ♥ မဇာဇာသက် တို့၏ ထိမ်းမြားမင်္ဂလာပွဲသို့ လေးစားစွာ ဖိတ်ကြားအပ်ပါတယ်။\n📅 ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ ၄ ရက် (ကြာသပတေးနေ့) မနက် ၉ နာရီ – ညနေ ၆ နာရီ (ထိုင်းစံတော်ချိန်)\n📍 ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်၊ ထိုင်းနိုင်ငံ\n\nဖိတ်စာကို ဒီ link မှာ ကြည့်နိုင်ပါတယ် 👇\n" + link + "\n\nတက်ရောက်နိုင်မလား အကြောင်းပြန်ပေးပါနော်။ ကျေးဇူးတင်ပါတယ် 🙏";
+}
+
+var toastTimer = null;
+function toast(msg) {
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+function copyText(text, label) {
+  function done(ok) { toast(ok ? label + " ကူးပြီးပါပြီ ✓" : "ကူးလို့ မရပါ — လက်နဲ့ ရွေးပြီး ကူးပါ"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+  } else { done(fallbackCopy(text)); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+
+/* ---------- rendering ---------- */
+function stats() {
+  var total = guests.length;
+  var sent = guests.filter(function (g) { return g.sent; }).length;
+  var coming = guests.filter(function (g) { return g.rsvp === "coming"; });
+  var notComing = guests.filter(function (g) { return g.rsvp === "not_coming"; }).length;
+  var replied = coming.length + notComing;
+  var headcount = coming.reduce(function (s, g) { return s + Math.max(0, g.headcount || 0); }, 0);
+  var pending = guests.filter(function (g) { return g.sent && g.rsvp === "pending"; }).length;
+  return { total: total, sent: sent, replied: replied, comingCount: coming.length,
+           notComing: notComing, headcount: headcount, pending: pending };
+}
+
+function visibleGuests() {
+  var q = document.getElementById("search").value.trim().toLowerCase();
+  var fg = document.getElementById("filterGroup").value;
+  var fs = document.getElementById("filterStatus").value;
+  return guests.filter(function (g) {
+    if (q && (g.name + " " + (g.note || "")).toLowerCase().indexOf(q) === -1) return false;
+    if (fg !== "all" && g.group !== fg) return false;
+    if (fs === "sent" && !g.sent) return false;
+    if (fs === "not_sent" && g.sent) return false;
+    if ((fs === "pending" || fs === "coming" || fs === "not_coming") && g.rsvp !== fs) return false;
+    return true;
+  }).sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+}
+
+function guestCard(g) {
+  var sentBadge = g.sent
+    ? '<span class="badge sent">✓ ပို့ပြီး' + (g.channel ? " · " + esc(g.channel) : "") + (g.sentDate ? " · " + formatDate(g.sentDate) : "") + "</span>"
+    : '<span class="badge notsent">မပို့ရသေး</span>';
+  var rsvpBadge = g.rsvp === "coming"
+    ? '<span class="badge coming">လာမယ် · ' + (g.headcount || 1) + " ယောက်</span>"
+    : g.rsvp === "not_coming"
+      ? '<span class="badge notcoming">မလာဘူး</span>'
+      : '<span class="badge pending">အကြောင်းမပြန်သေး</span>';
+  var langOpts = Object.keys(LANG_LABELS).map(function (k) {
+    return '<option value="' + k + '"' + (g.lang === k ? " selected" : "") + ">" + LANG_LABELS[k] + "</option>";
+  }).join("");
+  var chips = CHANNELS.map(function (c) {
+    return '<button type="button" data-act="channel" data-id="' + g.id + '" data-ch="' + esc(c) + '">' + esc(c) + "</button>";
+  }).join("");
+  var stepper = g.rsvp === "coming"
+    ? '<span class="stepper"><button type="button" data-act="hc-minus" data-id="' + g.id + '" aria-label="လူဦးရေ လျှော့ရန်">−</button>' +
+      '<span class="hc">' + (g.headcount || 1) + "<small>လူဦးရေ</small></span>" +
+      '<button type="button" data-act="hc-plus" data-id="' + g.id + '" aria-label="လူဦးရေ တိုးရန်">+</button></span>'
+    : "";
+  return '<article class="guest">' +
+    '<div class="top"><div class="avatar" aria-hidden="true">' + esc(g.name.trim().charAt(0) || "?") + "</div>" +
+    '<div class="who"><div class="name">' + esc(g.name) + '</div><div class="badges">' +
+    '<span class="badge group">' + esc(g.group) + "</span>" + sentBadge + rsvpBadge + "</div></div>" +
+    '<button type="button" class="icon-btn" data-act="edit" data-id="' + g.id + '" aria-label="ပြင်ရန်" title="ပြင်ရန်">✏️</button>' +
+    '<button type="button" class="icon-btn" data-act="delete" data-id="' + g.id + '" aria-label="ဖျက်ရန်" title="ဖျက်ရန်">🗑️</button></div>' +
+    (g.note ? '<p class="note-line">📝 ' + esc(g.note) + "</p>" : "") +
+    '<div class="link-line">' + esc(personalLink(g)) + "</div>" +
+    '<div class="actions">' +
+      '<button type="button" class="btn small" data-act="copy-link" data-id="' + g.id + '">🔗 Link ကူးရန်</button>' +
+      '<select data-act="lang" data-id="' + g.id + '" aria-label="စာဘာသာ">' + langOpts + "</select>" +
+      '<button type="button" class="btn small navy" data-act="copy-msg" data-id="' + g.id + '">💬 ပို့ဖို့စာ ကူးရန်</button>' +
+      (g.sent
+        ? '<button type="button" class="btn small" data-act="unsent" data-id="' + g.id + '">↩️ မပို့ရသေးအဖြစ် ပြန်ထားရန်</button>'
+        : '<button type="button" class="btn small primary" data-act="sent" data-id="' + g.id + '">✓ ပို့ပြီး မှတ်ရန်</button>') +
+    "</div>" +
+    '<div class="channel-pick' + (channelPickId === g.id ? " open" : "") + '"><p>ဘယ်ကနေ ပို့လိုက်တာလဲ?</p>' +
+      '<div class="chips">' + chips + "</div></div>" +
+    '<div class="seg"><span class="seg-lbl">အကြောင်းပြန်ချက်:</span>' +
+      '<button type="button" data-act="rsvp" data-id="' + g.id + '" data-v="pending" class="' + (g.rsvp === "pending" ? "on-pending" : "") + '">အကြောင်းမပြန်သေး</button>' +
+      '<button type="button" data-act="rsvp" data-id="' + g.id + '" data-v="coming" class="' + (g.rsvp === "coming" ? "on-coming" : "") + '">လာမယ်</button>' +
+      '<button type="button" data-act="rsvp" data-id="' + g.id + '" data-v="not_coming" class="' + (g.rsvp === "not_coming" ? "on-not" : "") + '">မလာဘူး</button>' +
+      stepper + "</div>" +
+    '<div class="confirm-row' + (confirmDeleteId === g.id ? " open" : "") + '">' +
+      "<strong>" + esc(g.name) + "</strong> ကို စာရင်းကနေ ဖျက်မှာ သေချာလား?" +
+      '<div class="row"><button type="button" class="btn small danger" data-act="delete-yes" data-id="' + g.id + '">ဖျက်မယ်</button>' +
+      '<button type="button" class="btn small" data-act="delete-no" data-id="' + g.id + '">မဖျက်တော့ပါ</button></div></div>' +
+  "</article>";
+}
+
+function render() {
+  var s = stats();
+  document.getElementById("stTotal").textContent = s.total;
+  document.getElementById("stSent").textContent = s.sent;
+  document.getElementById("stReplied").textContent = s.replied;
+  document.getElementById("stHeadcount").textContent = s.headcount;
+  document.getElementById("stNotComing").textContent = s.notComing;
+  document.getElementById("stPending").textContent = s.pending;
+  var sentPct = s.total ? Math.round(s.sent / s.total * 100) : 0;
+  var repPct = s.sent ? Math.round(s.replied / s.sent * 100) : 0;
+  document.getElementById("barSent").style.width = sentPct + "%";
+  document.getElementById("barSentV").textContent = sentPct + "%";
+  document.getElementById("barReplied").style.width = repPct + "%";
+  document.getElementById("barRepliedV").textContent = repPct + "%";
+
+  var vis = visibleGuests();
+  var empty = document.getElementById("emptyState");
+  var list = document.getElementById("guestList");
+  if (guests.length === 0) {
+    empty.innerHTML = '<div class="empty"><div class="big" aria-hidden="true">💌</div>' +
+      "<h2>ဧည့်သည်စာရင်း ဗလာဖြစ်နေပါတယ်</h2>" +
+      "<p>ပထမအဆင့် — ဖိတ်မယ့် ဧည့်သည်နာမည်တွေ ထည့်ပါ။ ပြီးရင် တစ်ယောက်ချင်းစီအတွက် နာမည်ပါ ဖိတ်စာ link နဲ့ ပို့ဖို့အသင့်စာကို ကူးပြီး Messenger / Viber ကနေ ပို့နိုင်ပါတယ်။</p>" +
+      '<div class="row"><button type="button" class="btn primary" id="emptyAdd">＋ ဧည့်သည် ထည့်ရန်</button>' +
+      '<button type="button" class="btn" id="emptyBulk">📋 နာမည်များ အများကြီး ထည့်ရန်</button></div></div>';
+    list.innerHTML = "";
+    document.getElementById("countLine").textContent = "";
+    document.getElementById("emptyAdd").addEventListener("click", function () { openForm(null); });
+    document.getElementById("emptyBulk").addEventListener("click", openBulk);
+  } else {
+    empty.innerHTML = "";
+    document.getElementById("countLine").textContent =
+      "ပြနေတာ " + vis.length + " ယောက် · စုစုပေါင်း " + guests.length + " ယောက်";
+    list.innerHTML = vis.length
+      ? vis.map(guestCard).join("")
+      : '<div class="empty"><div class="big" aria-hidden="true">🔍</div><h2>ကိုက်ညီသူ မတွေ့ပါ</h2>' +
+        "<p>ရှာထားတဲ့စာ (သို့) စစ်ထားတဲ့ အမျိုးအစား/အခြေအနေနဲ့ ကိုက်သူ မရှိပါ။</p></div>";
+  }
+  renderPrint(s);
+}
+
+function renderPrint(s) {
+  var rows = guests.slice().sort(function (a, b) { return a.name.localeCompare(b.name, "my"); }).map(function (g, i) {
+    var rsvp = g.rsvp === "coming" ? "လာမယ် (" + (g.headcount || 1) + ")" :
+               g.rsvp === "not_coming" ? "မလာဘူး" : "အကြောင်းမပြန်သေး";
+    return "<tr><td>" + (i + 1) + "</td><td>" + esc(g.name) + "</td><td>" + esc(g.group) + "</td><td>" +
+      (g.sent ? "ပို့ပြီး" + (g.channel ? " · " + esc(g.channel) : "") + (g.sentDate ? " · " + formatDate(g.sentDate) : "") : "မပို့ရသေး") +
+      "</td><td>" + rsvp + "</td><td>" + esc(g.note || "") + "</td></tr>";
+  }).join("");
+  document.getElementById("summaryBody").innerHTML =
+    '<p class="hint">ဧည့်သည် စုစုပေါင်း <b>' + s.total + "</b> ယောက် · ပို့ပြီး <b>" + s.sent +
+    "</b> · အကြောင်းပြန်ပြီး <b>" + s.replied + "</b> · လာမယ့် လူဦးရေ <b>" + s.headcount +
+    "</b> · မလာဘူး <b>" + s.notComing + "</b> · စောင့်နေဆဲ <b>" + s.pending + "</b></p>" +
+    '<div class="table-wrap"><table><thead><tr><th>#</th><th>နာမည်</th><th>အမျိုးအစား</th><th>ပို့ပြီး/မပို့ရသေး</th><th>အကြောင်းပြန်ချက်</th><th>မှတ်ချက်</th></tr></thead><tbody>' +
+    rows + "</tbody></table></div>";
+  document.getElementById("printArea").innerHTML =
+    "<h1>မောင်နေလင်းထိုက် &amp; မဇာဇာသက် — မင်္ဂလာဖိတ်စာ ဧည့်သည်စာရင်း</h1>" +
+    '<p class="p-sub">၂၀၂၇ ဖေဖော်ဝါရီ ၄ ရက် · ရနောင်းမြို့၊ လပ်ချုပ်ကုကျေးရွာ၊ ခွန်ခွန်ရပ်ကွက်</p>' +
+    '<p class="p-stats">ဧည့်သည် စုစုပေါင်း <b>' + s.total + "</b> ယောက် · ပို့ပြီး <b>" + s.sent +
+    "</b> · အကြောင်းပြန်ပြီး <b>" + s.replied + "</b> · လာမယ့် လူဦးရေ <b>" + s.headcount +
+    "</b> · မလာဘူး <b>" + s.notComing + "</b> · စောင့်နေဆဲ <b>" + s.pending + "</b></p>" +
+    "<table><thead><tr><th>#</th><th>နာမည်</th><th>အမျိုးအစား</th><th>ပို့ပြီး/မပို့ရသေး</th><th>အကြောင်းပြန်ချက်</th><th>မှတ်ချက်</th></tr></thead>" +
+    "<tbody>" + rows + "</tbody></table>";
+}
+
+/* ---------- panels / form ---------- */
+function fillGroupSelects() {
+  var opts = GROUPS.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + "</option>"; }).join("");
+  document.getElementById("fGroup").innerHTML = opts;
+  document.getElementById("bulkGroup").innerHTML = opts;
+  document.getElementById("filterGroup").innerHTML =
+    '<option value="all">အမျိုးအစား အားလုံး</option>' + opts;
+}
+function openForm(g) {
+  editingId = g ? g.id : null;
+  document.getElementById("formTitle").textContent = g ? "ဧည့်သည် ပြင်ရန်" : "ဧည့်သည် ထည့်ရန်";
+  document.getElementById("fName").value = g ? g.name : "";
+  document.getElementById("fGroup").value = g ? g.group : "သူငယ်ချင်း";
+  document.getElementById("fLang").value = g ? g.lang : "my";
+  document.getElementById("fNote").value = g ? (g.note || "") : "";
+  document.getElementById("formError").textContent = "";
+  document.getElementById("bulkPanel").classList.remove("open");
+  var p = document.getElementById("formPanel");
+  p.classList.add("open");
+  p.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(function () { document.getElementById("fName").focus(); }, 250);
+}
+function openBulk() {
+  document.getElementById("formPanel").classList.remove("open");
+  document.getElementById("bulkError").textContent = "";
+  var p = document.getElementById("bulkPanel");
+  p.classList.add("open");
+  p.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(function () { document.getElementById("bulkText").focus(); }, 250);
+}
+function newGuest(name, group, lang, note) {
+  var now = Date.now();
+  return { id: uid(), name: name, group: group, lang: lang, note: note || "",
+           sent: false, sentDate: "", channel: "", rsvp: "pending", headcount: 1,
+           createdAt: now, updatedAt: now };
+}
+function touch(g) { g.updatedAt = Date.now(); }
+function findGuest(id) {
+  for (var i = 0; i < guests.length; i++) if (guests[i].id === id) return guests[i];
+  return null;
+}
+
+/* ---------- CSV ---------- */
+var CSV_HEADER = ["name", "group", "language", "sent", "sent_date", "channel", "rsvp", "headcount", "note", "link"];
+function csvCell(v) {
+  v = String(v == null ? "" : v);
+  return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+}
+function exportCsv() {
+  if (!guests.length) { toast("ထုတ်ဖို့ ဧည့်သည် မရှိသေးပါ"); return; }
+  var lines = [CSV_HEADER.join(",")];
+  guests.forEach(function (g) {
+    lines.push([g.name, g.group, g.lang, g.sent ? "yes" : "no", g.sentDate || "", g.channel || "",
+                g.rsvp, g.headcount || 1, g.note || "", personalLink(g)].map(csvCell).join(","));
+  });
+  var blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "wedding-guests-" + todayKey() + ".csv";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  toast("CSV ထုတ်ပြီးပါပြီ ✓ backup သိမ်းထားပါ");
+}
+function parseCsv(text) {
+  var rows = [], row = [], cell = "", inQ = false;
+  text = text.replace(/^\ufeff/, "");
+  for (var i = 0; i < text.length; i++) {
+    var c = text[i];
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else inQ = false; }
+      else cell += c;
+    } else if (c === '"') inQ = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); cell = "";
+      if (row.length > 1 || row[0].trim() !== "") rows.push(row);
+      row = [];
+    } else cell += c;
+  }
+  row.push(cell);
+  if (row.length > 1 || row[0].trim() !== "") rows.push(row);
+  return rows;
+}
+function importCsv(file) {
+  var reader = new FileReader();
+  reader.onload = function () {
+    var rows = parseCsv(String(reader.result || ""));
+    if (!rows.length) { toast("CSV ထဲမှာ ဘာမှ မတွေ့ပါ"); return; }
+    var head = rows[0].map(function (h) { return h.trim().toLowerCase(); });
+    var idx = {};
+    CSV_HEADER.forEach(function (h) { idx[h] = head.indexOf(h); });
+    var start = idx.name >= 0 ? 1 : 0;
+    if (idx.name < 0) idx = { name: 0, group: 1, language: 2, sent: 3, sent_date: 4, channel: 5, rsvp: 6, headcount: 7, note: 8 };
+    var added = 0, skipped = 0;
+    var existing = {};
+    guests.forEach(function (g) { existing[g.name.trim().toLowerCase()] = true; });
+    for (var r = start; r < rows.length; r++) {
+      var cols = rows[r];
+      var name = (cols[idx.name] || "").trim();
+      if (!name) continue;
+      if (existing[name.toLowerCase()]) { skipped++; continue; }
+      var g = newGuest(name,
+        GROUPS.indexOf((cols[idx.group] || "").trim()) >= 0 ? cols[idx.group].trim() : "အခြား",
+        LANG_LABELS[(cols[idx.language] || "").trim()] ? cols[idx.language].trim() : "my",
+        (cols[idx.note] || "").trim());
+      g.sent = /^(yes|true|1|ပို့ပြီး)$/i.test((cols[idx.sent] || "").trim());
+      g.sentDate = g.sent ? ((cols[idx.sent_date] || "").trim() || todayKey()) : "";
+      g.channel = g.sent ? (cols[idx.channel] || "").trim() : "";
+      var rsvp = (cols[idx.rsvp] || "").trim();
+      g.rsvp = (rsvp === "coming" || rsvp === "not_coming") ? rsvp : "pending";
+      g.headcount = Math.max(1, parseInt(cols[idx.headcount], 10) || 1);
+      guests.push(g);
+      existing[name.toLowerCase()] = true;
+      added++;
+    }
+    save(); render();
+    toast("CSV သွင်းပြီးပါပြီ ✓ အသစ် " + added + " ယောက်" + (skipped ? " · ရှိပြီးသား " + skipped + " ယောက် ကျော်ခဲ့တယ်" : ""));
+  };
+  reader.onerror = function () { toast("ဖိုင် ဖတ်လို့ မရပါ"); };
+  reader.readAsText(file, "utf-8");
+}
+
+/* ---------- events ---------- */
+document.getElementById("btnAdd").addEventListener("click", function () { openForm(null); });
+document.getElementById("btnBulk").addEventListener("click", openBulk);
+document.getElementById("btnCancelForm").addEventListener("click", function () {
+  document.getElementById("formPanel").classList.remove("open"); editingId = null;
+});
+document.getElementById("btnCancelBulk").addEventListener("click", function () {
+  document.getElementById("bulkPanel").classList.remove("open");
+});
+document.getElementById("btnSaveGuest").addEventListener("click", function () {
+  var name = document.getElementById("fName").value.trim();
+  if (!name) { document.getElementById("formError").textContent = "နာမည် ထည့်ပေးပါ။"; return; }
+  var group = document.getElementById("fGroup").value;
+  var lang = document.getElementById("fLang").value;
+  var note = document.getElementById("fNote").value.trim();
+  if (editingId) {
+    var g = findGuest(editingId);
+    if (g) { g.name = name; g.group = group; g.lang = lang; g.note = note; touch(g); }
+    toast("ပြင်ပြီးပါပြီ ✓");
+  } else {
+    guests.push(newGuest(name, group, lang, note));
+    toast("ဧည့်သည် ထည့်ပြီးပါပြီ ✓");
+  }
+  editingId = null;
+  document.getElementById("formPanel").classList.remove("open");
+  save(); render();
+});
+document.getElementById("fName").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") document.getElementById("btnSaveGuest").click();
+});
+document.getElementById("btnSaveBulk").addEventListener("click", function () {
+  var names = document.getElementById("bulkText").value.split(/\r?\n/)
+    .map(function (n) { return n.trim(); }).filter(Boolean);
+  if (!names.length) {
+    document.getElementById("bulkError").textContent = "နာမည်တွေ ထည့်ပေးပါ — တစ်ကြောင်းကို တစ်ခု။";
+    return;
+  }
+  var group = document.getElementById("bulkGroup").value;
+  var lang = document.getElementById("bulkLang").value;
+  var existing = {};
+  guests.forEach(function (g) { existing[g.name.trim().toLowerCase()] = true; });
+  var added = 0, skipped = 0;
+  names.forEach(function (name) {
+    if (existing[name.toLowerCase()]) { skipped++; return; }
+    guests.push(newGuest(name, group, lang, ""));
+    existing[name.toLowerCase()] = true;
+    added++;
+  });
+  document.getElementById("bulkText").value = "";
+  document.getElementById("bulkPanel").classList.remove("open");
+  save(); render();
+  toast("ဧည့်သည် " + added + " ယောက် ထည့်ပြီးပါပြီ ✓" + (skipped ? " · ရှိပြီးသား " + skipped + " ယောက် ကျော်ခဲ့တယ်" : ""));
+});
+document.getElementById("search").addEventListener("input", render);
+document.getElementById("filterGroup").addEventListener("change", render);
+document.getElementById("filterStatus").addEventListener("change", render);
+document.getElementById("btnExport").addEventListener("click", exportCsv);
+document.getElementById("btnImport").addEventListener("click", function () {
+  document.getElementById("fileImport").click();
+});
+document.getElementById("fileImport").addEventListener("change", function (e) {
+  if (e.target.files && e.target.files[0]) importCsv(e.target.files[0]);
+  e.target.value = "";
+});
+document.getElementById("btnPrint").addEventListener("click", function () {
+  if (!guests.length) { toast("အကျဉ်းချုပ် ကြည့်ဖို့ ဧည့်သည် မရှိသေးပါ"); return; }
+  renderPrint(stats());
+  var p = document.getElementById("summaryPanel");
+  p.classList.toggle("open");
+  if (p.classList.contains("open")) p.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.getElementById("btnCloseSummary").addEventListener("click", function () {
+  document.getElementById("summaryPanel").classList.remove("open");
+});
+
+document.getElementById("guestList").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-act]");
+  if (!btn || btn.tagName === "SELECT") return;
+  var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
+  var g = findGuest(id);
+  if (!g) return;
+  if (act === "copy-link") copyText(personalLink(g), "Link");
+  else if (act === "copy-msg") copyText(inviteMessage(g), "ပို့ဖို့စာ (" + LANG_LABELS[g.lang] + ")");
+  else if (act === "sent") { channelPickId = channelPickId === id ? null : id; render(); }
+  else if (act === "channel") {
+    g.sent = true; g.sentDate = todayKey(); g.channel = btn.getAttribute("data-ch");
+    channelPickId = null; touch(g); save(); render();
+    toast(g.name + " ကို ပို့ပြီး မှတ်လိုက်ပြီ ✓");
+  }
+  else if (act === "unsent") {
+    g.sent = false; g.sentDate = ""; g.channel = ""; touch(g); save(); render();
+    toast("မပို့ရသေးအဖြစ် ပြန်ထားလိုက်ပြီ");
+  }
+  else if (act === "rsvp") {
+    g.rsvp = btn.getAttribute("data-v");
+    if (g.rsvp === "coming" && !g.headcount) g.headcount = 1;
+    touch(g); save(); render();
+  }
+  else if (act === "hc-plus") { g.headcount = Math.min(99, (g.headcount || 1) + 1); touch(g); save(); render(); }
+  else if (act === "hc-minus") { g.headcount = Math.max(1, (g.headcount || 1) - 1); touch(g); save(); render(); }
+  else if (act === "edit") openForm(g);
+  else if (act === "delete") { confirmDeleteId = confirmDeleteId === id ? null : id; render(); }
+  else if (act === "delete-no") { confirmDeleteId = null; render(); }
+  else if (act === "delete-yes") {
+    guests = guests.filter(function (x) { return x.id !== id; });
+    confirmDeleteId = null; save(); render();
+    toast("ဖျက်ပြီးပါပြီ");
+  }
+});
+document.getElementById("guestList").addEventListener("change", function (e) {
+  var sel = e.target.closest('select[data-act="lang"]');
+  if (!sel) return;
+  var g = findGuest(sel.getAttribute("data-id"));
+  if (g) { g.lang = sel.value; touch(g); save(); }
+});
+
+fillGroupSelects();
+render();
+</script>
+</body>
+</html>
